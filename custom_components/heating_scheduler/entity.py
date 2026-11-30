@@ -43,6 +43,27 @@ def room_device_info(room: Room) -> DeviceInfo:
     )
 
 
+def _async_get_or_create_room_device(
+    registry: dr.DeviceRegistry, entry: ConfigEntry, room: Room
+) -> dr.DeviceEntry:
+    """Get or create the device of a room with the same fields as `room_device_info`.
+
+    The fields are passed one by one, not by unpacking a `DeviceInfo`: since Home
+    Assistant 2026.12 a `DeviceInfo` is a dataclass, unpacking it logs a deprecation
+    (it stops working in 2027.12), and `async_get_or_create_from_info` does not exist
+    before 2026.12.
+    """
+    return registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, room.id)},
+        name=room.name,
+        manufacturer="Heating Scheduler",
+        model="Room",
+        sw_version=VERSION,
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
+
 @callback
 def async_sync_devices(hass: HomeAssistant, entry: ConfigEntry, engine: HeatingEngine) -> None:
     """Create, rename, move and remove room devices to match the configuration.
@@ -55,9 +76,7 @@ def async_sync_devices(hass: HomeAssistant, entry: ConfigEntry, engine: HeatingE
     rooms = engine.config.rooms
     synced = engine.device_areas
     for room in rooms.values():
-        device = registry.async_get_or_create(
-            config_entry_id=entry.entry_id, **room_device_info(room)
-        )
+        device = _async_get_or_create_room_device(registry, entry, room)
         changes: dict[str, str | None] = {}
         if device.name != room.name:
             changes["name"] = room.name
@@ -69,7 +88,7 @@ def async_sync_devices(hass: HomeAssistant, entry: ConfigEntry, engine: HeatingE
             changes["area_id"] = room.area_id
         synced[room.id] = room.area_id
         if changes:
-            registry.async_update_device(device.id, **changes)  # type: ignore[arg-type]
+            registry.async_update_device(device.id, **changes)  # type: ignore[arg-type, unused-ignore]
     for room_id in list(synced):
         if room_id not in rooms:
             del synced[room_id]

@@ -892,7 +892,7 @@ ${C}`);return}await V.showAlertDialog(e,{title:H,text:C}),await O2()}function Y1
             <ha-button
               slot="action"
               appearance="plain"
-              size="small"
+              size="s"
               @click=${()=>G(this,"hass-more-info",{entityId:r.entity_id})}
             >
               ${V("health.valve")}

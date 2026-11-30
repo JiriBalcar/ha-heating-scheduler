@@ -68,7 +68,7 @@ export class HsProblemDialog extends HsHaDialog<ProblemParams> {
             <ha-button
               slot="action"
               appearance="plain"
-              size="small"
+              size="s"
               @click=${() => fire(this, "hass-more-info", { entityId: issue.entity_id })}
             >
               ${t("health.valve")}

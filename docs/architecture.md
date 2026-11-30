@@ -5,9 +5,11 @@ differ. Decisions agreed on 2026-09-29 are marked **(decision)**.
 
 ## Environment
 
-- Home Assistant 2026.9 or newer, Python ≥ 3.14.2. Tests run on HA 2026.11.2 with Home
-  Assistant's own test package (`pytest-homeassistant==2026.11.2`; each of its releases is for
-  the HA release of the same number, so the two are raised together).
+- Home Assistant 2026.9 or newer, Python ≥ 3.14.2. Tests run on HA 2026.12.0b2 with Home
+  Assistant's own test package (`pytest-homeassistant==2026.12.0b2`; each of its releases is for
+  the HA release of the same number, so the two are raised together). A beta is also named as
+  a direct dependency, because uv installs a pre-release only when it is named; that line goes
+  when the pins move to a stable release.
 - TRVs: Sonoff TRVZB through Zigbee2MQTT. On a TRVZB, HVAC mode `auto` runs the valve's
   own weekly schedule, so the integration always uses `heat`.
 - Time zone: HA's configured zone (Europe/Prague in production).
@@ -183,6 +185,12 @@ service are refused (`boost_active` during a boost).
   2026.11. Checked on 2026.9.4, 2026.10.0 and 2026.11.2: the same state, temperatures, presets
   and service calls. The fake valves of the tests and of `dev/` run on 2026.11 only and use
   the native names.
+- **Room devices created field by field (2026-11-30).** HA 2026.12 made `DeviceInfo` a
+  dataclass. Unpacking one into `async_get_or_create(**info)` logs a deprecation (it stops
+  working in 2027.12), and `async_get_or_create_from_info` exists only from 2026.12. The room
+  devices are therefore created with the fields passed one by one, which every supported
+  version takes; the fields are the same as `room_device_info`, which the entities still use.
+  Checked with the tests on 2026.11.3 and 2026.12.0b2.
 
 ## TRV writes
 
